@@ -1,0 +1,8 @@
+/target/
+*.log
+*.pdb
+*.lib
+*.exp
+UEDemosaic_Report.txt
+.DS_Store
+Thumbs.db
