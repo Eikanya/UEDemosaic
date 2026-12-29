@@ -63,10 +63,15 @@ impl Default for Config {
     }
 }
 
+const DEFAULT_INI_TEMPLATE: &str = include_str!("../UEDemosaic.ini");
+
 impl Config {
     pub fn load_from_dir(dir: &Path) -> Self {
         let mut cfg = Self::default();
         let path = dir.join("UEDemosaic.ini");
+        if !path.exists() {
+            let _ = fs::write(&path, DEFAULT_INI_TEMPLATE);
+        }
         let Ok(text) = fs::read_to_string(&path) else {
             return cfg;
         };

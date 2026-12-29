@@ -25,10 +25,10 @@
 
 ## 快速安装与使用
 
-1. 将编译好的 `target\release\dwmapi.dll` 与 `UEDemosaic.ini` 复制到游戏的 `Binaries\Win64\` 目录（与 `*-Win64-Shipping.exe` 同级）。
-2. 正常启动游戏即可自动生效，无需修改原版 `.exe` 或添加 `-dx11` 参数。
+1. 将编译好的单个 `target\release\dwmapi.dll` 复制到游戏的 `Binaries\Win64\` 目录（与 `*-Win64-Shipping.exe` 同级）。
+2. 正常启动游戏即可自动生效，**首次启动会自动在同目录生成默认 `UEDemosaic.ini`**，无需修改原版 `.exe` 或添加 `-dx11` 参数。
 3. 可查看同目录生成的 `UEDemosaic.log`，确认 `[UE] Ready` 与 `[HIDE-*]` 命中记录。
-4. 如需卸载，直接删除 `dwmapi.dll`（及 `UEDemosaic.ini`）即可。
+4. 如需卸载，直接删除 `dwmapi.dll`（及自动生成的 `UEDemosaic.ini`、`UEDemosaic.log`）即可。
 
 ---
 
@@ -50,28 +50,28 @@
 
 ## 配置说明（`UEDemosaic.ini`）
 
-```ini
-[General]
-Enabled = true
-ScanIntervalMs = 500          # 快扫保活周期（毫秒）
-FullScanIntervalMs = 2500     # 全量发现扫描周期（毫秒）
-InitialDelayMs = 2500         # 窗口创建后首次扫描延迟（毫秒）
-EnableLog = true
+首次启动游戏后，插件会在 `dwmapi.dll` 同目录自动生成 `UEDemosaic.ini`（若已存在则保留用户修改）。修改后在游戏内直接按 **`F9`** 即可热重载生效，无需重启游戏。
 
-[Matching]
-Keywords = mosaic, moza, censor, bokashi, pixelate, mod_mosaic, m_mos, mi_mos, mt_mos, sk_mos
-ExcludeKeywords = demosaic, ui_, wbp_, icon, glass, rain, incense, menu, widget, hud, thumbnail, preview, water
+| 分节 | 配置项 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `[General]` | `Enabled` | `true` | 启动时是否默认开启去码（`true` / `false`） |
+| `[General]` | `ScanIntervalMs` | `500` | 快扫保活周期（ms，范围 `150`–`10000`），仅重新隐藏已命中目标 |
+| `[General]` | `FullScanIntervalMs` | `2500` | 全量发现扫描周期（ms，范围 `500`–`30000`），用于发现新出场角色 |
+| `[General]` | `InitialDelayMs` | `2500` | 窗口创建后首次扫描延迟（ms，范围 `500`–`30000`） |
+| `[General]` | `EnableLog` | `true` | 是否写入运行日志 `UEDemosaic.log` |
+| `[Matching]` | `Keywords` | `mosaic, moza, censor, ...` | 马赛克匹配关键词，英文逗号分隔、不区分大小写；命中组件名、类名或材质名即生效 |
+| `[Matching]` | `ExcludeKeywords` | `demosaic, ui_, icon, ...` | 排除关键词，优先级高于 `Keywords`，用于防止误伤 UI、玻璃、水面等 |
+| `[Features]` | `EnablePostProcessDemosaic` | `true` | 是否自动将后处理马赛克材质权重归零 |
+| `[Features]` | `AutoDisableMosaicCVars` | `true` | 启动时是否自动归零 `*Mosaic*` 浮点 CVar（修改后需重启游戏生效） |
+| `[Hotkeys]` | `ToggleKey` | `0x76` (`F7`) | 暂停/恢复去码的 Windows 虚拟键码（支持 `0x..` 十六进制或十进制） |
+| `[Hotkeys]` | `DumpReportKey` | `0x77` (`F8`) | 导出诊断报告 `UEDemosaic_Report.txt` 的键码 |
+| `[Hotkeys]` | `ReloadConfigKey` | `0x78` (`F9`) | 热重载 `UEDemosaic.ini` 并重扫的键码 |
+| `[Hotkeys]` | `RescanKey` | `0x79` (`F10`) | 清空缓存并强制全量重扫的键码 |
 
-[Features]
-EnablePostProcessDemosaic = true
-AutoDisableMosaicCVars = true
-
-[Hotkeys]
-ToggleKey = 0x76              # F7
-DumpReportKey = 0x77          # F8
-ReloadConfigKey = 0x78        # F9
-RescanKey = 0x79              # F10
-```
+### 常见自定义场景
+- **新增冷门马赛克关键词**：按 `F8` 在报告中看到类似 `M_CrotchBlur` 的材质名后，在 `Keywords` 末尾追加 `, crotchblur`，切回游戏按 `F9`。
+- **误隐藏了某个正常物体**：在 `UEDemosaic.log` 里找到它的名称片段，追加到 `ExcludeKeywords` 末尾，按 `F9` 重载（按两次 `F7` 可立刻恢复显示）。
+- **修改热键**：常用键码参考 `0x75=F6`、`0x76=F7`、`0x77=F8`、`0x78=F9`、`0x79=F10`、`0x7A=F11`、`0x7B=F12`。
 
 ---
 
